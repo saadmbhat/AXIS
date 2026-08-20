@@ -1,0 +1,21 @@
+# Normalise line endings so the repo is identical on Windows, macOS and Linux.
+* text=auto eol=lf
+
+*.py    text eol=lf
+*.md    text eol=lf
+*.txt   text eol=lf
+*.yml   text eol=lf
+*.toml  text eol=lf
+*.json  text eol=lf
+*.html  text eol=lf
+*.jsx   text eol=lf
+*.csv   text eol=lf
+*.ini   text eol=lf
+.env.example text eol=lf
+
+# Binary artifacts -- never diff or convert these.
+*.joblib      binary
+*.onnx        binary
+*.safetensors binary
+*.db          binary
+*.zip         binary
