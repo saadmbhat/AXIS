@@ -13,8 +13,8 @@ SETUP (one time):
     export PIPER_MODEL=/path/to/en_US-amy-medium.onnx          (Linux/Mac)
 
 Browse voices: https://rhasspy.github.io/piper-samples/
-If no model is configured, available() returns False and the frontend falls
-back to the browser voice automatically.
+If no model is configured, available() returns False and the /speak endpoint
+returns 503, so a client can fall back to its own voice.
 """
 
 from __future__ import annotations
@@ -45,7 +45,7 @@ class PiperTTS:
                   f"mode={'python' if self._voice else 'cli'}")
         else:
             print("[Piper] Not configured (no voice model found); "
-                  "frontend will use the browser voice. See tts_piper.py for setup.")
+                  "/speak will return 503. See tts_piper.py for setup.")
 
     # ------------------------------------------------------------------ #
     def _resolve_default_model(self):

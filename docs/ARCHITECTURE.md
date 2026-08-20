@@ -30,7 +30,7 @@ hybrid/
 ├── engine.py         # AxisHybridEngine: pipeline nodes + public process() API
 └── graph.py          # LangGraph wiring of the same node functions
 app.py                # Hugging Face Spaces / local Gradio entry point
-axis_server.py        # hardened Flask bridge for the HTML frontend
+axis_server.py        # hardened headless JSON API over the engine
 tests/                # offline pytest suite covering routing + the tool boundary
 ```
 
@@ -124,9 +124,10 @@ cloud → local → safe-local.
 
 See the *Deploying to Hugging Face Spaces* section of `README.md`.
 
-The bridge server (`axis_server.py`) binds to loopback by default and requires
-a bearer token (`AXIS_API_TOKEN`) for any non-loopback caller, because a turn
-routed to the tool path can drive the host desktop.
+The bridge server (`axis_server.py`) is a headless JSON API: it binds to
+loopback by default, trusts no browser origin, and requires a bearer token
+(`AXIS_API_TOKEN`) for any non-loopback caller -- because a turn routed to the
+tool path can drive the host desktop.
 
 ## 8. Extending
 

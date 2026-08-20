@@ -26,7 +26,7 @@ a hypothetical one.
 | Bounded walks and reads | `search_files`, `ingest_document` | Resource exhaustion from `search / for *` or a 4 GB "document". |
 | Outbound mail deny-by-default | `send_email` | Exfiltration. Sending is disabled until `AXIS_EMAIL_ALLOWLIST` names permitted recipients; addresses are validated and header CR/LF is stripped. |
 | Loopback bind + bearer token | `axis_server.py` | Anyone on the LAN driving your desktop. The server binds `127.0.0.1`; widening it without `AXIS_API_TOKEN` prints a warning, and non-loopback callers without a valid token get 401. |
-| Scoped CORS | `axis_server.py` | A malicious web page in your browser POSTing to your local assistant. Origins are explicit, never `*`. |
+| No CORS origin by default | `axis_server.py` | A malicious web page in your browser POSTing to your local assistant. The API trusts no origin unless `AXIS_ALLOWED_ORIGINS` names one, and never `*`. |
 | Opaque error responses | `axis_server.py` | Leaking paths, module names or message content in tracebacks. |
 | Metadata-only logging | `axis_server.py` | Conversation content landing in logs — which would defeat the privacy gate. |
 | Request size caps | `axis_server.py` | Trivial memory exhaustion via a large POST. |

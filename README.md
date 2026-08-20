@@ -47,7 +47,7 @@ Everything else — the parts that benefit from a 70B model — goes to the clou
 | **Structured reasoning** | A LangGraph state machine, with an identical sequential pipeline as a fallback so the framework runs even without LangGraph installed. |
 | **Tool use** | Web search, weather, email, document ingestion, file operations and desktop control — every one of them sandboxed and deny-by-default. |
 | **Long-term memory** | ChromaDB + a fine-tuned sentence-transformers retriever, degrading to an in-process ring buffer. |
-| **Local neural TTS** | Piper, on-device, no API key. Falls back to the browser voice. |
+| **Local neural TTS** | Piper, on-device, no API key, exposed over `/speak`. |
 
 ---
 
@@ -79,14 +79,26 @@ ollama pull phi3
 
 ### The desktop build
 
-The Flask bridge serves the tactical HTML frontend and adds Piper TTS and
-desktop tools:
+`axis_server.py` exposes the engine as a headless JSON API — point your own
+client at it, or use it to add Piper TTS and the desktop tool set:
 
 ```bash
 pip install -r requirements.txt -r requirements-desktop.txt
 python scripts/fetch_models.py     # optional model artifacts
 python axis_server.py              # http://127.0.0.1:5000
+
+curl -s localhost:5000/process -H 'Content-Type: application/json' \
+     -d '{"message":"what is the weather in Srinagar"}'
 ```
+
+```json
+{"response": "Weather in Srinagar, Jammu and Kashmir, India: partly cloudy, 24.3°C ...",
+ "route": "tool", "provider": "tool", "intent": "getWeather",
+ "emotion": "neutral", "sensitive": false}
+```
+
+Every response carries the routing trace, so you can see which tier answered
+and why.
 
 ---
 
@@ -115,6 +127,7 @@ tools are locked down and opt-in:
 | `AXIS_EMAIL_ALLOWLIST` | **`send_email` is disabled.** No recipient is permitted until you list one. |
 | `AXIS_BIND` | The server binds to `127.0.0.1` only. |
 | `AXIS_API_TOKEN` | Non-loopback callers are rejected with 401. |
+| `AXIS_ALLOWED_ORIGINS` | No browser origin may call the API. |
 
 See [SECURITY.md](SECURITY.md) for the threat model.
 
@@ -145,14 +158,13 @@ hybrid/                 the framework
 ├── engine.py           the pipeline nodes and the public process() API
 └── graph.py            LangGraph wiring of those same nodes
 
-app.py                  Gradio entry point (local + Spaces)
-axis_server.py          hardened Flask bridge for the HTML frontend
+app.py                  Gradio chat UI (local + Spaces)
+axis_server.py          hardened headless JSON API
 system_actions.py       tool implementations (sandboxed)
 memory.py               ChromaDB + fine-tuned retriever
 tts_piper.py            offline neural TTS
 
 integrations/           optional desktop extras (mail, habits, tasks, scheduler)
-frontend/               React component variant of the UI
 scripts/                model fetching and classifier training
 tests/                  pytest suite — runs offline, no keys, no models
 docs/ARCHITECTURE.md    the design in depth

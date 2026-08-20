@@ -1,14 +1,21 @@
 """
-AXIS bridge server -- serves the axis.html frontend with the hybrid engine.
+AXIS bridge server -- a headless JSON API over the hybrid engine.
 
-axis.html POSTs {"message": "..."} to http://localhost:5000/process and expects
-{"response": "..."} back. This server provides exactly that, backed by
-AxisHybridEngine (cloud + local routing, NLU/emotion, privacy gate), plus a
-/speak endpoint for local neural TTS via Piper.
+Exposes the engine to any client you care to point at it (a desktop app, a
+shell script, your own UI) without bundling one:
+
+    POST /process  {"message": "..."}  ->  {"response", "route", "provider",
+                                            "model", "intent", "emotion",
+                                            "sensitive"}
+    POST /speak    {"text": "..."}     ->  audio/wav  (local Piper TTS)
+    GET  /health                       ->  {"status", "piper"}
 
 Run:
     python axis_server.py
-Then open http://localhost:5000/
+    curl -s localhost:5000/process -H 'Content-Type: application/json' \
+         -d '{"message":"what time is it"}'
+
+For a ready-made chat UI, use `app.py` (Gradio) instead.
 
 Requires: flask, flask-cors  (pip install flask flask-cors)
 
@@ -19,7 +26,7 @@ deliberately locked down:
 
   * It binds to 127.0.0.1 only. Set AXIS_BIND=0.0.0.0 to expose it on the LAN,
     and only do that together with AXIS_API_TOKEN.
-  * CORS is restricted to same-origin plus AXIS_ALLOWED_ORIGINS, not "*".
+  * CORS allows no browser origin unless AXIS_ALLOWED_ORIGINS names one.
   * If AXIS_API_TOKEN is set, every /process and /speak call must carry a
     matching `Authorization: Bearer <token>` header.
   * Request bodies are size-capped and errors are never echoed to the client.
@@ -31,13 +38,11 @@ import hmac
 import logging
 import os
 
-from flask import Flask, Response, jsonify, request, send_from_directory
+from flask import Flask, Response, jsonify, request
 from flask_cors import CORS
 
 from hybrid import AxisHybridEngine
 from tts_piper import piper_tts
-
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 BIND_HOST = os.getenv("AXIS_BIND", "127.0.0.1")
 BIND_PORT = int(os.getenv("AXIS_PORT", "5000"))
@@ -49,12 +54,11 @@ app = Flask(__name__)
 # memory-exhaustion POST.
 app.config["MAX_CONTENT_LENGTH"] = 1 * 1024 * 1024
 
+# No browser origin is trusted by default -- this is an API, not a web app.
+# Set AXIS_ALLOWED_ORIGINS only if you build a browser client for it.
 CORS(
     app,
-    resources={r"/(process|speak|health)": {
-        "origins": ALLOWED_ORIGINS or [f"http://localhost:{BIND_PORT}",
-                                       f"http://127.0.0.1:{BIND_PORT}"]
-    }},
+    resources={r"/(process|speak|health)": {"origins": ALLOWED_ORIGINS or []}},
     supports_credentials=False,
 )
 
@@ -94,8 +98,15 @@ print("-" * 45)
 
 @app.route("/")
 def index():
-    # Serve the frontend from the same origin so browser TTS + fetch both work.
-    return send_from_directory(BASE_DIR, "axis.html")
+    """Service descriptor -- this server is an API, it does not serve a UI."""
+    return jsonify({
+        "service": "axis-hybrid",
+        "endpoints": {
+            "POST /process": {"message": "str"},
+            "POST /speak": {"text": "str"},
+            "GET /health": {},
+        },
+    })
 
 
 @app.route("/process", methods=["POST"])
