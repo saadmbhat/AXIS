@@ -1,6 +1,6 @@
 # AXIS — Hybrid Intelligence Framework
 
-[![CI](https://github.com/USERNAME/axis-hybrid/actions/workflows/ci.yml/badge.svg)](https://github.com/USERNAME/axis-hybrid/actions/workflows/ci.yml)
+[![CI](https://github.com/saadmbhat/AXIS/actions/workflows/ci.yml/badge.svg)](https://github.com/saadmbhat/AXIS/actions/workflows/ci.yml)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
@@ -54,8 +54,8 @@ Everything else — the parts that benefit from a 70B model — goes to the clou
 ## Quick start
 
 ```bash
-git clone https://github.com/USERNAME/axis-hybrid.git
-cd axis-hybrid
+git clone https://github.com/saadmbhat/AXIS.git
+cd AXIS
 
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
