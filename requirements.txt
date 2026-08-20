@@ -1,0 +1,32 @@
+# --- AXIS Hybrid: core dependency set -------------------------------------
+# CPU-only and Hugging Face Spaces friendly. This is all you need to run the
+# hybrid engine, the Gradio UI (app.py) and the Flask bridge (axis_server.py).
+# Desktop-only extras (voice I/O, GUI control, Ollama) live in
+# requirements-desktop.txt.
+
+requests>=2.31,<3
+python-dotenv>=1.0,<2
+pandas>=2.0,<3
+PyYAML>=6.0,<7
+
+# Web UI / bridge server
+gradio>=4.44,<6
+flask>=3.0,<4
+flask-cors>=4.0,<7
+
+# Orchestration (optional -- engine falls back to a sequential pipeline)
+langgraph>=0.2,<1
+langchain-core>=0.3,<1
+
+# NLU / emotion classifiers (sklearn artifacts)
+scikit-learn>=1.3,<2
+joblib>=1.3,<2
+
+# Long-term memory (optional -- degrades to an in-process ring buffer)
+chromadb>=0.5,<2
+sentence-transformers>=3.0,<6
+
+# Tools
+duckduckgo-search>=6.0
+beautifulsoup4>=4.12,<5
+PyPDF2>=3.0,<4

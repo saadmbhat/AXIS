@@ -1,0 +1,16 @@
+line-length = 110
+target-version = "py310"
+
+[lint]
+select = ["E", "F", "W", "I", "UP", "B", "S"]
+ignore = [
+    "E501",   # long lines are handled by line-length above
+    "B008",   # function calls in argument defaults (dataclass field factories)
+    "S101",   # assert -- used throughout the test suite
+    "S104",   # 0.0.0.0 bind -- required on Hugging Face Spaces, gated by env
+    "S603",   # subprocess call -- audited; all callers use shell=False + allow-list
+    "S607",   # partial executable path -- intentional for cross-platform launching
+]
+
+[lint.per-file-ignores]
+"tests/*" = ["S105", "S106"]   # hard-coded test credentials

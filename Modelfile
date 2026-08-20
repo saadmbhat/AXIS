@@ -1,0 +1,2 @@
+FROM unsloth/phi-3-mini-4k-instruct
+ADAPTER ./persona-gpt2

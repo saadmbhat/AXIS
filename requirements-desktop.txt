@@ -1,0 +1,33 @@
+# --- AXIS Hybrid: full desktop install -------------------------------------
+#   pip install -r requirements.txt -r requirements-desktop.txt
+# These are platform-specific or heavy, and are NOT installable on a free
+# Hugging Face Space. Every one of them is optional: the corresponding feature
+# disables itself cleanly when the package is missing.
+
+# Local inference
+ollama>=0.3
+
+# Voice input (speech-to-text)
+faster-whisper>=1.0
+sounddevice>=0.4
+webrtcvad-wheels>=2.0
+numpy>=1.24
+
+# Audio emotion features
+librosa>=0.10
+resampy>=0.4
+
+# Local neural text-to-speech
+piper-tts>=1.2
+
+# Optional cloud text-to-speech (integrations/speaker.py)
+google-cloud-texttospeech>=2.16
+pydub>=0.25
+
+# Desktop automation (type_text / press_hotkey / click_coordinates)
+pyautogui>=0.9
+
+# Fine-tuned adapter loading (scripts/, optional)
+torch>=2.0
+transformers>=4.40
+peft>=0.9

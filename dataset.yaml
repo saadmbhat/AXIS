@@ -1,0 +1,31 @@
+# dataset.yaml
+
+intents:
+  launchApp:
+    utterances:
+      - "launch [app_name](Notepad)"
+      - "open [app_name](Chrome)"
+      - "can you start [app_name](Excel) for me"
+      - "start [app_name](VLC)"
+
+  searchWeb:
+    utterances:
+      - "search the web for [query](latest news on AI)"
+      - "look up [query](how to train a neural network)"
+      - "who is the current prime minister of India"
+
+  sendEmail:
+    utterances:
+      - "send an email to [recipient](friend@example.com) with the subject [subject](Meeting)"
+      - "email [recipient](boss@company.com) about [subject](Project Update) and say [body](I will have the report ready by 5 PM.)"
+
+entities:
+  app_name:
+    automatically_extensible: no
+    values:
+     - Notepad
+     - Chrome
+     - Excel
+     - VLC
+     - Outlook
+     - Calendar
